@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AriiesSwap — demo exchange & launchpad built with the Ammora SDK on GIWA Sepolia testnet. Read-only: no wallet, no signing, no transactions." />
+    <title>AriiesSwap — Demo Exchange &amp; Launchpad on Ammora SDK</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <h1>AriiesSwap</h1>
+      <p class="tagline">Demo Exchange &amp; Launchpad on Ammora SDK &middot; GIWA Sepolia Testnet</p>
+      <p class="readonly-banner">Read-only demo &mdash; this page never asks for a wallet, never signs, and never sends a transaction. All quotes and plans below are computed with <code>@ammora-protocol/sdk</code> against the public GIWA Sepolia RPC.</p>
+    </header>
+
+    <main>
+      <section id="deployment" class="panel">
+        <h2>Live deployment &mdash; Ammora SDK catalog</h2>
+        <p class="hint">Data below comes straight from <code>giwaSepoliaAutoRouteDeployment</code> exported by the SDK (no RPC needed for this part).</p>
+        <div id="deployment-data" class="kv loading">Loading SDK deployment catalog&hellip;</div>
+        <div class="row">
+          <button id="verify-btn" type="button">Verify bindings on-chain</button>
+          <span id="verify-status" class="status"></span>
+        </div>
+        <div id="verify-result" class="kv"></div>
+      </section>
+
+      <section id="launches" class="panel">
+        <h2>Live launches on GIWA Sepolia</h2>
+        <p class="hint">Recent <code>LaunchCreated</code> events emitted by the Ammora launch factory (read-only <code>eth_getLogs</code> on the public RPC, last 20,000 blocks). Pick one to load it into the Swap panel.</p>
+        <div class="row">
+          <button id="refresh-launches-btn" type="button">Refresh launches</button>
+          <span id="launches-status" class="status"></span>
+        </div>
+        <div id="launches-list" class="launches loading">Loading launches&hellip;</div>
+      </section>
+
+      <section id="swap" class="panel">
+        <h2>Swap &mdash; live quote from a launch curve</h2>
+        <p class="hint">Quote is read live from the curve contract with the SDK (<code>ALCClient.quoteExactInput</code>). The plan is unsigned calldata built by the SDK (<code>buildALCSegmentedV3ExactInput</code> + <code>minOutFromSlippage</code>) &mdash; review only, never sent.</p>
+        <label>Launch curve address
+          <input id="swap-curve" type="text" placeholder="0x... (pick a launch above or paste a curve address)" />
+        </label>
+        <div class="row">
+          <label>Direction
+            <select id="swap-direction">
+              <option value="buy">Buy &mdash; pay ETH, receive token</option>
+              <option value="sell">Sell &mdash; pay token, receive ETH</option>
+            </select>
+          </label>
+          <label>Amount in
+            <input id="swap-amount" type="text" value="0.01" inputmode="decimal" />
+          </label>
+          <label>Slippage (bps)
+            <input id="swap-slippage" type="number" value="100" min="1" max="5000" />
+          </label>
+        </div>
+        <label>Recipient (for the planned calldata only)
+          <input id="swap-recipient" type="text" placeholder="0x... your wallet (optional — plan only, nothing is sent)" />
+        </label>
+        <div class="row">
+          <button id="quote-btn" type="button">Get Quote</button>
+          <button id="plan-swap-btn" type="button" disabled>Plan Swap (unsigned)</button>
+          <span id="swap-status" class="status"></span>
+        </div>
+        <div id="quote-result" class="kv"></div>
+        <div id="plan-swap-result" class="kv"></div>
+      </section>
+
+      <section id="launchpad" class="panel">
+        <h2>Launchpad &mdash; plan a token launch</h2>
+        <p class="hint">Builds the exact <code>createLaunch</code> calldata with the SDK (<code>buildCreateLaunch</code>) from an existing on-chain config. Nothing is submitted &mdash; the plan is for review only.</p>
+        <div class="row">
+          <label>Token name
+            <input id="launch-name" type="text" placeholder="e.g. Ariies Token" />
+          </label>
+          <label>Token symbol
+            <input id="launch-symbol" type="text" placeholder="e.g. ARI" />
+          </label>
+        </div>
+        <label>Metadata URI
+          <input id="launch-metadata" type="text" placeholder="https://... or ipfs://... (token metadata JSON)" />
+        </label>
+        <div class="row">
+          <label>Config ID
+            <input id="launch-config" type="number" value="6" min="1" />
+          </label>
+          <button id="config-identity-btn" type="button">Check config on-chain</button>
+          <span id="config-status" class="status"></span>
+        </div>
+        <div id="config-identity-result" class="kv"></div>
+        <div class="row">
+          <button id="plan-launch-btn" type="button">Plan Launch (unsigned)</button>
+          <span id="launch-status" class="status"></span>
+        </div>
+        <div id="plan-launch-result" class="kv"></div>
+        <label>Creator wallet (optional &mdash; predicts the token &amp; curve addresses)
+          <input id="launch-creator" type="text" placeholder="0x... creator wallet" />
+        </label>
+        <div class="row">
+          <button id="predict-btn" type="button">Predict token &amp; curve</button>
+          <span id="predict-status" class="status"></span>
+        </div>
+        <div id="predict-result" class="kv"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built with <code>@ammora-protocol/sdk</code> 0.3.9 &middot; GIWA Sepolia 91342 &middot; Testnet demo &mdash; no real funds.</p>
+      <p>Contracts: launch factory, config registry, routers and pools shown above come from the SDK deployment catalog. RPC: <code>https://sepolia-rpc.giwa.io</code> (read-only). Explorer: <code>https://sepolia-explorer.giwa.io</code>.</p>
+      <p>Source: <a href="https://github.com/inescz-cyber/ariieswap">github.com/inescz-cyber/ariieswap</a></p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
